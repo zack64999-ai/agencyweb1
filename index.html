@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Airy Solutions — AI Phone Receptionist for Restaurants</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    /* ─── Reset & Base ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #F0F4F8;
+      --white:     #FFFFFF;
+      --primary:   #7AAFD4;
+      --secondary: #A8CCE8;
+      --text:      #2D3F55;
+      --text2:     #3D5068;
+      --border:    #D6E4F0;
+      --green:     #2E7D5E;
+      --red:       #C0392B;
+      --dark:      #2D3F55;
+      --gold:      #F4B942;
+      --shadow:    0 4px 24px rgba(45,63,85,0.08);
+      --shadow-lg: 0 8px 40px rgba(45,63,85,0.14);
+      --radius:    16px;
+      --font-head: 'Playfair Display', serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    img { max-width: 100%; display: block; }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 4vw, 3rem);
+      color: var(--text);
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+
+    .section-sub {
+      font-size: 1.1rem;
+      color: var(--text2);
+      max-width: 560px;
+      line-height: 1.7;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ─── Buttons ──────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { transform: scale(1.03); box-shadow: var(--shadow-lg); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #6a9ec4; }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+    .btn-outline:hover { background: var(--bg); }
+
+    .btn-white {
+      background: #fff;
+      color: var(--text);
+    }
+    .btn-white:hover { background: #f5f9fc; }
+
+    .btn-dark {
+      background: var(--text);
+      color: #fff;
+    }
+
+    /* ─── AUDIO MODAL ──────────────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(45,63,85,0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      padding: 24px;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 48px 40px;
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 80px rgba(45,63,85,0.25);
+      position: relative;
+      transform: scale(0.9) translateY(20px);
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .modal-overlay.open .modal-card {
+      transform: scale(1) translateY(0);
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 16px;
+      width: 32px; height: 32px;
+      background: var(--bg);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--text2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      line-height: 1;
+    }
+    .modal-close:hover { background: var(--border); }
+    .modal-wave {
+      width: 72px; height: 72px;
+      background: rgba(122,175,212,0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .modal-title {
+      font-family: var(--font-head);
+      font-size: 1.5rem;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .modal-body {
+      font-size: 15px;
+      color: var(--text2);
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+    .modal-note {
+      font-size: 12.5px;
+      color: var(--text2);
+      opacity: 0.6;
+      margin-top: 14px;
+    }
+
+    /* ─── NAVBAR ───────────────────────────────────────────────────── */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 18px 0;
+      transition: background 0.35s ease, box-shadow 0.35s ease, padding 0.35s ease;
+    }
+    #navbar.scrolled {
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 2px 20px rgba(45,63,85,0.09);
+      padding: 12px 0;
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-logo img {
+      height: 42px;
+      width: auto;
+    }
+    .nav-logo-text {
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+    }
+    .nav-links a {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text2);
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--primary); }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none;
+      flex-direction: column;
+      gap: 0;
+      background: rgba(255,255,255,0.97);
+      backdrop-filter: blur(16px);
+      padding: 16px 24px 24px;
+      border-top: 1px solid var(--border);
+    }
+    .mobile-menu a {
+      display: block;
+      padding: 14px 0;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text2);
+      border-bottom: 1px solid var(--border);
+    }
+    .mobile-menu a:last-child { border-bottom: none; }
+    .mobile-menu .btn { margin-top: 16px; width: 100%; justify-content: center; }
+
+    /* ─── HERO ─────────────────────────────────────────────────────── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 0 160px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    /* Dot grid */
+    .dot-grid {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, var(--border) 1.5px, transparent 1.5px);
+      background-size: 32px 32px;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(122,175,212,0.12);
+      border: 1px solid rgba(122,175,212,0.3);
+      border-radius: 50px;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 28px;
+    }
+    .hero-badge span {
+      display: inline-block;
+      width: 7px; height: 7px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.4); }
+    }
+
+    .hero-headline {
+      font-family: var(--font-head);
+      font-size: clamp(2.6rem, 5.5vw, 4rem);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.15;
+      margin-bottom: 24px;
+    }
+    .hero-headline .word { display: inline-block; opacity: 0; transform: translateY(16px); }
+    .hero-headline .accent { color: var(--red); }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      color: var(--text2);
+      line-height: 1.75;
+      margin-bottom: 40px;
+      max-width: 560px;
+      opacity: 0;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 60px;
+      opacity: 0;
+    }
+
+    /* Stat cards */
+    .hero-stats {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .stat-card {
+      background: rgba(255,255,255,0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      min-width: 130px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 3px 3px 0 0;
+    }
+    .stat-val {
+      font-family: var(--font-head);
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text2);
+      margin-top: 4px;
+    }
+
+    /* Scroll indicator */
+    .scroll-ind {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.5;
+    }
+    .scroll-ind span {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text2);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .scroll-arrow {
+      width: 20px;
+      height: 20px;
+      border-right: 2px solid var(--text2);
+      border-bottom: 2px solid var(--text2);
+      transform: rotate(45deg);
+      animation: bounce-arrow 1.8s ease-in-out infinite;
+    }
+    @keyframes bounce-arrow {
+      0%,100% { transform: rotate(45deg) translateY(0); }
+      50% { transform: rotate(45deg) translateY(6px); }
+    }
+
+    /* Hero wave canvas */
+    #wave-canvas {
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%;
+      height: 140px;
+      display: block;
+    }
+
+    /* ─── PAIN SECTION ─────────────────────────────────────────────── */
+    #pain {
+      background: var(--white);
+      padding: 100px 0;
+    }
+    .pain-header { text-align: center; margin-bottom: 56px; }
+    .pain-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 60px;
+    }
+    .pain-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      opacity: 0;
+      transform: translateX(-30px);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .pain-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .pain-icon {
+      width: 48px; height: 48px;
+      background: rgba(192,57,43,0.1);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      font-size: 22px;
+    }
+    .pain-card h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .pain-stat {
+      text-align: center;
+      padding: 36px;
+      background: rgba(192,57,43,0.04);
+      border-radius: var(--radius);
+      border: 1px solid rgba(192,57,43,0.12);
+    }
+    .pain-stat p {
+      font-family: var(--font-head);
+      font-size: clamp(1.4rem, 3vw, 1.9rem);
+      font-weight: 700;
+      color: var(--red);
+    }
+
+    /* ─── SOLUTION SECTION ─────────────────────────────────────────── */
+    #solution {
+      background: var(--bg);
+      padding: 100px 0;
+    }
+    .solution-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    /* Phone Mockup */
+    .phone-wrap {
+      display: flex;
+      justify-content: center;
+    }
+    .phone-mockup {
+      width: 280px;
+      background: var(--white);
+      border-radius: 32px;
+      box-shadow: 0 20px 80px rgba(45,63,85,0.18);
+      overflow: hidden;
+      border: 6px solid var(--text);
+      position: relative;
+    }
+    .phone-status-bar {
+      background: var(--text);
+      padding: 12px 20px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .phone-status-bar span { color: #fff; font-size: 11px; font-weight: 600; }
+    .phone-notch {
+      width: 80px; height: 20px;
+      background: var(--text);
+      border-radius: 0 0 14px 14px;
+      margin: 0 auto;
+      margin-top: -4px;
+    }
+
+    .phone-header {
+      background: var(--primary);
+      padding: 20px;
+      text-align: center;
+    }
+    .phone-header .call-label {
+      color: rgba(255,255,255,0.8);
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .phone-header .caller-name {
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .phone-header .call-time {
+      color: rgba(255,255,255,0.7);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .phone-body {
+      padding: 16px;
+      background: #f7f9fb;
+    }
+    .chat-bubble {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      max-width: 85%;
+    }
+    .bubble.ai {
+      background: var(--primary);
+      color: #fff;
+      border-bottom-left-radius: 4px;
+      align-self: flex-start;
+    }
+    .bubble.user {
+      background: var(--white);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-right-radius: 4px;
+      align-self: flex-end;
+    }
+    .typing-indicator {
+      display: flex;
+      gap: 4px;
+      padding: 10px 14px;
+      background: var(--primary);
+      border-radius: 16px;
+      border-bottom-left-radius: 4px;
+      width: fit-content;
+      align-self: flex-start;
+    }
+    .typing-dot {
+      width: 6px; height: 6px;
+      background: rgba(255,255,255,0.8);
+      border-radius: 50%;
+      animation: typing 1.4s infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing {
+      0%,60%,100% { opacity: 0.3; transform: scale(1); }
+      30% { opacity: 1; transform: scale(1.2); }
+    }
+
+    .phone-footer {
+      background: var(--white);
+      padding: 16px;
+      display: flex;
+      justify-content: space-around;
+      border-top: 1px solid var(--border);
+    }
+    .phone-btn {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .phone-btn.end { background: #ff4d4d; }
+    .phone-btn.mute { background: var(--border); }
+    .phone-btn.speaker { background: var(--border); }
+
+    /* Feature list */
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    .feature-check {
+      width: 24px; height: 24px;
+      min-width: 24px;
+      background: rgba(122,175,212,0.12);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .feature-item p {
+      font-size: 1.02rem;
+      color: var(--text2);
+      font-weight: 500;
+    }
+
+    /* ─── HOW IT WORKS ─────────────────────────────────────────────── */
+    #howitworks {
+      background: var(--white);
+      padding: 100px 0;
+    }
+    .hiw-header { text-align: center; margin-bottom: 80px; }
+
+    .steps-container {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 32px;
+    }
+
+    .hiw-line-wrap {
+      position: absolute;
+      top: 32px;
+      left: calc(16.666% + 32px);
+      right: calc(16.666% + 32px);
+      height: 2px;
+      overflow: visible;
+    }
+    .hiw-line-bg {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 2px;
+    }
+    .hiw-line-fill {
+      position: absolute;
+      top: 0; left: 0;
+      height: 100%;
+      width: 0%;
+      background: var(--secondary);
+      border-radius: 2px;
+      transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .step {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .step-circle {
+      width: 64px; height: 64px;
+      background: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-head);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 4px 16px rgba(122,175,212,0.4);
+    }
+    .step h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .step p {
+      font-size: 0.95rem;
+      color: var(--text2);
+      line-height: 1.6;
+    }
+
+    /* ─── ROI CALCULATOR ───────────────────────────────────────────── */
+    #roi {
+      background: var(--dark);
+      padding: 100px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    #roi::before {
+      content: '';
+      position: absolute;
+      top: -200px; right: -200px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(122,175,212,0.08), transparent 70%);
+      border-radius: 50%;
+    }
+
+    .roi-header { text-align: center; margin-bottom: 60px; }
+    .roi-header .section-title { color: #fff; }
+    .roi-header .section-sub { color: var(--secondary); margin: 0 auto; }
+
+    .roi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .roi-sliders { display: flex; flex-direction: column; gap: 36px; }
+
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 500;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+    .slider-val {
+      background: rgba(122,175,212,0.15);
+      border: 1px solid rgba(122,175,212,0.3);
+      border-radius: 8px;
+      padding: 4px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 2px 8px rgba(122,175,212,0.4);
+      transition: transform 0.15s;
+    }
+    input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+    input[type=range]::-moz-range-thumb {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: none;
+    }
+
+    .roi-result {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 36px;
+      box-shadow: 0 12px 48px rgba(0,0,0,0.2);
+    }
+    .roi-result-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text2);
+      margin-bottom: 20px;
+    }
+    .roi-loss {
+      font-family: var(--font-head);
+      font-size: 2.6rem;
+      font-weight: 700;
+      color: var(--red);
+      line-height: 1;
+    }
+    .roi-loss-label {
+      font-size: 14px;
+      color: var(--text2);
+      margin: 4px 0 20px;
+    }
+    .roi-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+    .roi-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .roi-row span { font-size: 14px; color: var(--text2); }
+    .roi-row strong { font-size: 15px; font-weight: 700; color: var(--text); }
+    .roi-net {
+      font-family: var(--font-head);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+    .roi-net-label { font-size: 14px; color: var(--text2); margin-bottom: 28px; }
+
+    /* ─── TESTIMONIALS ─────────────────────────────────────────────── */
+    #testimonials {
+      background: var(--bg);
+      padding: 100px 0;
+    }
+    .test-header { text-align: center; margin-bottom: 56px; }
+    .test-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .test-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--primary);
+      opacity: 0;
+      transform: translateY(24px);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .test-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .stars {
+      font-size: 16px;
+      color: var(--gold);
+      margin-bottom: 16px;
+      letter-spacing: 2px;
+    }
+    .test-quote {
+      font-size: 0.97rem;
+      color: var(--text2);
+      line-height: 1.7;
+      margin-bottom: 24px;
+      font-style: italic;
+    }
+    .test-author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .author-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-head);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .author-info strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .author-info span {
+      font-size: 12px;
+      color: var(--text2);
+    }
+
+    /* ─── PRICING ──────────────────────────────────────────────────── */
+    #pricing {
+      background: var(--white);
+      padding: 100px 0;
+    }
+    .pricing-header { text-align: center; margin-bottom: 56px; }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .pricing-card {
+      border-radius: var(--radius);
+      padding: 40px 36px;
+      position: relative;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .pricing-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .pricing-card.pilot {
+      border: 2px solid var(--primary);
+      box-shadow: 0 4px 32px rgba(122,175,212,0.18);
+      background: var(--white);
+    }
+    .pricing-card.standard {
+      border: 1px solid var(--border);
+      background: var(--white);
+    }
+
+    .pricing-badge {
+      position: absolute;
+      top: -14px; right: 24px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 50px;
+      letter-spacing: 0.5px;
+    }
+    .pricing-name {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text2);
+      margin-bottom: 20px;
+    }
+    .pricing-price {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .pricing-amount {
+      font-family: var(--font-head);
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1;
+    }
+    .pricing-period {
+      font-size: 14px;
+      color: var(--text2);
+      font-weight: 500;
+    }
+    .pricing-monthly {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text2);
+      margin-bottom: 28px;
+    }
+    .pricing-features {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .pricing-feature {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text2);
+    }
+    .pricing-feature .check {
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .guarantee {
+      text-align: center;
+      margin-top: 36px;
+      padding: 20px;
+      background: rgba(46,125,94,0.06);
+      border-radius: var(--radius);
+      border: 1px solid rgba(46,125,94,0.15);
+    }
+    .guarantee p {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    /* ─── FAQ ──────────────────────────────────────────────────────── */
+    #faq {
+      background: var(--bg);
+      padding: 100px 0;
+    }
+    .faq-header { text-align: center; margin-bottom: 56px; }
+    .faq-list {
+      max-width: 740px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--white);
+    }
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+    }
+    .faq-item:last-child { border-bottom: none; }
+
+    .faq-q {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 28px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: left;
+      transition: background 0.2s;
+    }
+    .faq-q:hover { background: var(--bg); }
+    .faq-icon {
+      font-size: 22px;
+      font-weight: 300;
+      color: var(--primary);
+      transition: transform 0.3s;
+      min-width: 22px;
+      text-align: center;
+      line-height: 1;
+    }
+    .faq-item.open .faq-icon { transform: rotate(45deg); }
+
+    .faq-a {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1);
+    }
+    .faq-a-inner {
+      padding: 0 28px 22px;
+      font-size: 14.5px;
+      color: var(--text2);
+      line-height: 1.75;
+    }
+
+    /* ─── FINAL CTA ────────────────────────────────────────────────── */
+    #cta {
+      background: linear-gradient(135deg, #2D3F55 0%, #3D5068 100%);
+      padding: 120px 0 100px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-wave {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      width: 100%;
+      overflow: hidden;
+      line-height: 0;
+      opacity: 0.15;
+    }
+    .cta-content { position: relative; z-index: 2; }
+    .cta-title {
+      font-family: var(--font-head);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 20px;
+      line-height: 1.2;
+    }
+    .cta-sub {
+      font-size: 1.1rem;
+      color: var(--secondary);
+      max-width: 520px;
+      margin: 0 auto 40px;
+      line-height: 1.7;
+    }
+    .cta-note {
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--secondary);
+      opacity: 0.7;
+    }
+
+    /* ─── FOOTER ───────────────────────────────────────────────────── */
+    #footer {
+      background: #1E2D3F;
+      padding: 48px 0;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .footer-brand .logo-name {
+      font-family: var(--font-head);
+      font-size: 20px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .footer-brand .tagline {
+      font-size: 13px;
+      color: var(--secondary);
+      margin-top: 4px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+    .footer-links a {
+      font-size: 13px;
+      color: var(--secondary);
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: #fff; }
+    .footer-copy {
+      font-size: 12px;
+      color: #4a6280;
+    }
+
+    /* ─── UTILITIES ────────────────────────────────────────────────── */
+    .text-center { text-align: center; }
+    .mt-4 { margin-top: 16px; }
+    .mt-8 { margin-top: 32px; }
+
+    /* ─── RESPONSIVE ───────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .pain-grid { grid-template-columns: 1fr; }
+      .solution-grid { grid-template-columns: 1fr; }
+      .phone-wrap { order: -1; }
+      .steps-container { flex-direction: column; align-items: center; }
+      .hiw-line-wrap { display: none; }
+      .roi-grid { grid-template-columns: 1fr; }
+      .test-grid { grid-template-columns: 1fr; }
+      .pricing-grid { grid-template-columns: 1fr; max-width: 480px; }
+      .footer-inner { flex-direction: column; text-align: center; }
+      .footer-links { justify-content: center; }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links, .nav-right { display: none; }
+      .hamburger { display: flex; }
+      .mobile-menu.open { display: flex; }
+
+      .hero-btns { flex-direction: column; }
+      .hero-btns .btn { width: 100%; justify-content: center; }
+      .hero-stats { justify-content: center; }
+
+      #hero { padding: 100px 0 140px; }
+
+      .solution-grid { gap: 40px; }
+      .phone-mockup { width: 240px; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-headline { font-size: 2.2rem; }
+      .roi-result { padding: 24px 20px; }
+      .pricing-card { padding: 28px 24px; }
+    }
+
+    /* ─── Smooth reveal helper ─────────────────────────────────────── */
+    .reveal { opacity: 0; transform: translateY(24px); }
+    .revealed { opacity: 1; transform: translateY(0); transition: opacity 0.6s ease, transform 0.6s ease; }
+  </style>
+</head>
+
+<body>
+
+<!-- ─── NAVBAR ──────────────────────────────────────────────────────── -->
+<nav id="navbar">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">
+        <img src="logo.png" alt="Airy Solutions logo" onerror="this.style.display='none'" />
+        <span class="nav-logo-text">Airy Solutions</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#howitworks">How It Works</a></li>
+        <li><a href="#testimonials">Results</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+      </ul>
+
+      <div class="nav-right">
+        <a href="#cta" class="btn btn-primary">Book Free Call</a>
+      </div>
+
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#howitworks">How It Works</a>
+    <a href="#testimonials">Results</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#cta" class="btn btn-primary">Book Free Call</a>
+  </div>
+</nav>
+
+<!-- ─── HERO ─────────────────────────────────────────────────────────── -->
+<section id="hero">
+  <div class="dot-grid"></div>
+
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span></span> AI Phone Receptionist for Restaurants
+      </div>
+
+      <h1 class="hero-headline" id="hero-headline">
+        <!-- Words injected by JS -->
+      </h1>
+
+      <p class="hero-sub">
+        Missed calls during rush hour are killing your revenue. Our AI receptionist answers every call in 2 seconds — 24/7, never sick, never tired.
+      </p>
+
+      <div class="hero-btns">
+        <a href="#howitworks" class="btn btn-primary">
+          See How It Works
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <button type="button" id="hearAiBtn" class="btn btn-outline">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" stroke="currentColor" stroke-width="2"/><path d="M10 8l6 4-6 4V8z" fill="currentColor"/></svg>
+          Hear the AI
+        </button>
+      </div>
+
+      <div class="hero-stats" id="hero-stats">
+        <div class="stat-card">
+          <div class="stat-val">&lt; 2 sec</div>
+          <div class="stat-label">Answer Time</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">98.4%</div>
+          <div class="stat-label">Booking Accuracy</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">24/7</div>
+          <div class="stat-label">Always On</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <canvas id="wave-canvas"></canvas>
+</section>
+
+<!-- ─── PAIN SECTION ──────────────────────────────────────────────────── -->
+<section id="pain">
+  <div class="container">
+    <div class="pain-header">
+      <div class="section-label">The Problem</div>
+      <h2 class="section-title">Sound familiar?</h2>
+      <p class="section-sub" style="margin:0 auto;">Every restaurant owner knows the feeling. You're slammed, the phone rings, and there's just no one available.</p>
+    </div>
+
+    <div class="pain-grid">
+      <div class="pain-card" id="pain-1">
+        <div class="pain-icon">📵</div>
+        <h3>Phone rings during dinner rush. Nobody answers.</h3>
+      </div>
+      <div class="pain-card" id="pain-2">
+        <div class="pain-icon">🌙</div>
+        <h3>Customers call at 10pm. Goes straight to voicemail.</h3>
+      </div>
+      <div class="pain-card" id="pain-3">
+        <div class="pain-icon">🏃</div>
+        <h3>Your hostess is seating guests — can't do both.</h3>
+      </div>
+    </div>
+
+    <div class="pain-stat">
+      <p>The average restaurant loses $132,000/year to missed calls.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SOLUTION ──────────────────────────────────────────────────────── -->
+<section id="solution">
+  <div class="container">
+    <div style="text-align:center; margin-bottom:56px;">
+      <div class="section-label">The Solution</div>
+      <h2 class="section-title">Meet Your AI Receptionist</h2>
+      <p class="section-sub" style="margin:0 auto;">Powered by advanced AI, trained on your restaurant. It sounds natural, answers intelligently, and never misses a booking.</p>
+    </div>
+
+    <div class="solution-grid">
+      <!-- Phone mockup -->
+      <div class="phone-wrap">
+        <div class="phone-mockup">
+          <div class="phone-status-bar">
+            <span>9:41</span>
+            <span>●●●●</span>
+          </div>
+          <div class="phone-header">
+            <div class="call-label">Incoming Call</div>
+            <div class="caller-name">+1 (312) 555-0147</div>
+            <div class="call-time">0:12</div>
+          </div>
+          <div class="phone-body">
+            <div class="chat-bubble" id="chat-anim">
+              <div class="bubble ai">Hi! Thank you for calling Bella Vista. I'm your AI assistant — how can I help you today?</div>
+              <div class="bubble user">Hi, I'd like to book a table for 4 this Saturday at 7pm.</div>
+              <div class="bubble ai">Perfect! I have availability at 7:00pm Saturday. May I get your name?</div>
+              <div class="bubble user">It's under Smith, please.</div>
+              <div class="typing-indicator">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+              </div>
+            </div>
+          </div>
+          <div class="phone-footer">
+            <div class="phone-btn mute">🔇</div>
+            <div class="phone-btn end">📵</div>
+            <div class="phone-btn speaker">🔊</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature list -->
+      <div>
+        <div class="section-label">What It Does</div>
+        <h3 style="font-family:var(--font-head);font-size:1.6rem;margin-bottom:32px;color:var(--text);">Everything your front desk does — automated.</h3>
+        <div class="feature-list" id="feature-list">
+          <div class="feature-item">
+            <div class="feature-check">✓</div>
+            <p>Answers every call in under 2 seconds</p>
+          </div>
+          <div class="feature-item">
+            <div class="feature-check">✓</div>
+            <p>Books reservations directly into your system</p>
+          </div>
+          <div class="feature-item">
+            <div class="feature-check">✓</div>
+            <p>Handles FAQs — menu, hours, dietary restrictions</p>
+          </div>
+          <div class="feature-item">
+            <div class="feature-check">✓</div>
+            <p>Sends SMS confirmations automatically</p>
+          </div>
+          <div class="feature-item">
+            <div class="feature-check">✓</div>
+            <p>Transfers complex calls to your staff</p>
+          </div>
+          <div class="feature-item">
+            <div class="feature-check">✓</div>
+            <p>Works after-hours while you sleep</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── HOW IT WORKS ───────────────────────────────────────────────────── -->
+<section id="howitworks">
+  <div class="container">
+    <div class="hiw-header">
+      <div class="section-label">The Process</div>
+      <h2 class="section-title">Up and running in 14 days</h2>
+      <p class="section-sub" style="margin:0 auto;">We handle everything. You don't need to touch a line of code — just sit back and start capturing bookings.</p>
+    </div>
+
+    <div class="steps-container" id="steps-container">
+      <div class="hiw-line-wrap">
+        <div class="hiw-line-bg"></div>
+        <div class="hiw-line-fill" id="hiw-line"></div>
+      </div>
+
+      <div class="step reveal">
+        <div class="step-circle">1</div>
+        <h3>We Learn Your Restaurant</h3>
+        <p>We deep-dive into your menu, hours, reservation system, FAQs, and unique policies. Your AI is built around you.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-circle">2</div>
+        <h3>We Build & Test</h3>
+        <p>Our team configures and rigorously tests the AI across hundreds of call scenarios. You approve before going live.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-circle">3</div>
+        <h3>You Start Capturing Revenue</h3>
+        <p>Flip the switch. Your AI goes live and starts answering calls immediately. Watch bookings roll in — 24/7.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── ROI CALCULATOR ─────────────────────────────────────────────────── -->
+<section id="roi">
+  <div class="container">
+    <div class="roi-header">
+      <div class="section-label" style="color:var(--secondary);">ROI Calculator</div>
+      <h2 class="section-title">Calculate Your Lost Revenue</h2>
+      <p class="section-sub">Drag the sliders to see exactly how much money you're leaving on the table every single day.</p>
+    </div>
+
+    <div class="roi-grid">
+      <div class="roi-sliders">
+        <div class="slider-group">
+          <label>
+            Daily calls received
+            <span class="slider-val" id="val-calls">60</span>
+          </label>
+          <input type="range" id="slider-calls" min="20" max="150" value="60" step="5" />
+        </div>
+        <div class="slider-group">
+          <label>
+            % missed during rush
+            <span class="slider-val" id="val-miss">20%</span>
+          </label>
+          <input type="range" id="slider-miss" min="5" max="40" value="20" step="1" />
+        </div>
+        <div class="slider-group">
+          <label>
+            Avg. booking value
+            <span class="slider-val" id="val-booking">$90</span>
+          </label>
+          <input type="range" id="slider-booking" min="40" max="200" value="90" step="5" />
+        </div>
+        <div class="slider-group">
+          <label>
+            Days open per year
+            <span class="slider-val" id="val-days">300</span>
+          </label>
+          <input type="range" id="slider-days" min="200" max="365" value="300" step="5" />
+        </div>
+
+        <a href="#cta" class="btn btn-primary" style="width:fit-content; margin-top:8px;">
+          Stop Losing This Money →
+        </a>
+      </div>
+
+      <div class="roi-result">
+        <div class="roi-result-title">Your Revenue Leakage</div>
+        <div class="roi-loss" id="roi-daily">$0/day</div>
+        <div class="roi-loss-label">you're losing to missed calls</div>
+        <div class="roi-divider"></div>
+        <div class="roi-row">
+          <span>Annual losses</span>
+          <strong id="roi-annual" style="color:var(--red);">$0</strong>
+        </div>
+        <div class="roi-row">
+          <span>System cost (Year 1)</span>
+          <strong>$4,900</strong>
+        </div>
+        <div class="roi-divider"></div>
+        <div style="margin-bottom:8px; font-size:13px; color:var(--text2);">Your net gain in Year 1</div>
+        <div class="roi-net" id="roi-net">$0</div>
+        <div class="roi-net-label">potential profit recovered</div>
+        <a href="#cta" class="btn btn-primary" style="width:100%; justify-content:center;">
+          Book Free Call →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TESTIMONIALS ───────────────────────────────────────────────────── -->
+<section id="testimonials">
+  <div class="container">
+    <div class="test-header">
+      <div class="section-label">Social Proof</div>
+      <h2 class="section-title">What restaurant owners say</h2>
+      <p class="section-sub" style="margin:0 auto;">Real results from real restaurants. No fluff, just numbers.</p>
+    </div>
+
+    <div class="test-grid">
+      <div class="test-card" id="test-1">
+        <div class="stars">★★★★★</div>
+        <p class="test-quote">"I was skeptical about AI but the numbers don't lie. We captured 47 bookings in the first week that would have gone straight to voicemail. The ROI was immediate."</p>
+        <div class="test-author">
+          <div class="author-avatar">M</div>
+          <div class="author-info">
+            <strong>Marco R.</strong>
+            <span>Bella Vista Italian, Chicago</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="test-card" id="test-2">
+        <div class="stars">★★★★★</div>
+        <p class="test-quote">"During Friday dinner rush our hostess used to miss 15-20 calls. Now? Zero. The AI handles everything seamlessly. Our staff can actually focus on the guests in front of them."</p>
+        <div class="test-author">
+          <div class="author-avatar">S</div>
+          <div class="author-info">
+            <strong>Sarah K.</strong>
+            <span>The Oak Room, Nashville</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="test-card" id="test-3">
+        <div class="stars">★★★★★</div>
+        <p class="test-quote">"Paid for itself in 9 days. I don't know why I waited so long. Setup was painless, the AI sounds completely natural, and my customers have no idea it's not human."</p>
+        <div class="test-author">
+          <div class="author-avatar">J</div>
+          <div class="author-info">
+            <strong>James T.</strong>
+            <span>Lakeshore Grille, Milwaukee</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PRICING ────────────────────────────────────────────────────────── -->
+<section id="pricing">
+  <div class="container">
+    <div class="pricing-header">
+      <div class="section-label">Pricing</div>
+      <h2 class="section-title">Simple, transparent pricing</h2>
+      <p class="section-sub" style="margin:0 auto;">Currently accepting pilot partners at reduced rates. No hidden fees, no long-term lock-in.</p>
+    </div>
+
+    <div class="pricing-grid">
+      <!-- Pilot -->
+      <div class="pricing-card pilot reveal">
+        <div class="pricing-badge">2 spots left</div>
+        <div class="pricing-name">Pilot Program</div>
+        <div class="pricing-price">
+          <span class="pricing-amount">$700</span>
+          <span class="pricing-period">setup fee</span>
+        </div>
+        <div class="pricing-monthly">$150 <span style="font-size:14px;font-weight:400;">/month</span></div>
+        <ul class="pricing-features">
+          <li class="pricing-feature"><span class="check">✓</span> Full AI phone receptionist</li>
+          <li class="pricing-feature"><span class="check">✓</span> Custom trained on your restaurant</li>
+          <li class="pricing-feature"><span class="check">✓</span> Reservation booking integration</li>
+          <li class="pricing-feature"><span class="check">✓</span> SMS confirmations included</li>
+          <li class="pricing-feature"><span class="check">✓</span> After-hours coverage</li>
+          <li class="pricing-feature"><span class="check">✓</span> Dedicated onboarding manager</li>
+          <li class="pricing-feature"><span class="check">✓</span> Monthly performance reports</li>
+        </ul>
+        <a href="#cta" class="btn btn-primary" style="width:100%; justify-content:center;">Apply for Pilot →</a>
+      </div>
+
+      <!-- Standard -->
+      <div class="pricing-card standard reveal">
+        <div class="pricing-name">Standard</div>
+        <div class="pricing-price">
+          <span class="pricing-amount">$2,500</span>
+          <span class="pricing-period">setup fee</span>
+        </div>
+        <div class="pricing-monthly">$250 <span style="font-size:14px;font-weight:400;">/month</span></div>
+        <ul class="pricing-features">
+          <li class="pricing-feature"><span class="check">✓</span> Full AI phone receptionist</li>
+          <li class="pricing-feature"><span class="check">✓</span> Custom trained on your restaurant</li>
+          <li class="pricing-feature"><span class="check">✓</span> Reservation booking integration</li>
+          <li class="pricing-feature"><span class="check">✓</span> SMS confirmations included</li>
+          <li class="pricing-feature"><span class="check">✓</span> After-hours coverage</li>
+          <li class="pricing-feature"><span class="check">✓</span> Dedicated onboarding manager</li>
+          <li class="pricing-feature"><span class="check">✓</span> Monthly performance reports</li>
+        </ul>
+        <a href="#cta" class="btn btn-outline" style="width:100%; justify-content:center;">Book a Call →</a>
+      </div>
+    </div>
+
+    <div class="guarantee" style="max-width:860px; margin:28px auto 0;">
+      <p>🛡️ 30-day money-back guarantee. No questions asked. Zero risk.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FAQ ────────────────────────────────────────────────────────────── -->
+<section id="faq">
+  <div class="container">
+    <div class="faq-header">
+      <div class="section-label">Questions</div>
+      <h2 class="section-title">Frequently asked questions</h2>
+      <p class="section-sub" style="margin:0 auto;">Everything you need to know before getting started.</p>
+    </div>
+
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q">
+          Will customers know it's AI?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Most customers can't tell the difference. Our AI uses natural-sounding speech, handles pauses, and responds to follow-up questions fluidly. We train it to match your restaurant's tone and style. That said, we never hide that it's AI if a customer directly asks — honesty builds trust, and the experience is still exceptional.
+          </div>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">
+          What if it makes a mistake?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            The AI is trained to recognize when it's out of its depth and will gracefully transfer the call to a human staff member. All calls are logged and reviewed. During the first 30 days, we actively monitor and fine-tune performance. Our 98.4% accuracy rate means mistakes are rare, and every edge case makes the system smarter.
+          </div>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">
+          How long does setup take?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Typically 10–14 days from signing. Week 1 we gather all your information (menu, hours, policies, FAQs, reservation system access). Week 2 we build, test, and train. You'll have a sign-off call before anything goes live. Some clients are live in as few as 7 days.
+          </div>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">
+          What booking systems do you support?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            We integrate with all major restaurant reservation platforms including OpenTable, Resy, SevenRooms, Yelp Reservations, Toast, and more. We also support custom reservation systems via API. If you're using a spreadsheet or phone-based system, we can work with that too — we'll find a solution that fits your workflow.
+          </div>
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">
+          What if I want to cancel?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">
+          <div class="faq-a-inner">
+            Cancel anytime with 30 days' notice — no penalties, no awkward conversations. We're month-to-month after your initial term. And if you're within your first 30 days and not satisfied, we'll refund your setup fee in full under our money-back guarantee. We're confident you'll stay because the results speak for themselves.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FINAL CTA ──────────────────────────────────────────────────────── -->
+<section id="cta">
+  <div class="cta-wave">
+    <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <path d="M0,40 C240,80 480,0 720,40 C960,80 1200,0 1440,40" fill="none" stroke="#A8CCE8" stroke-width="2.5"/>
+      <path d="M0,60 C360,20 720,80 1080,40 C1260,20 1380,55 1440,60" fill="none" stroke="#A8CCE8" stroke-width="1.5"/>
+    </svg>
+  </div>
+
+  <div class="container">
+    <div class="cta-content">
+      <div class="section-label" style="color:var(--secondary); text-align:center;">Ready?</div>
+      <h2 class="cta-title">Every day you wait costs you $360.</h2>
+      <p class="cta-sub">Book a free 30-minute call. We'll show you the exact numbers for your restaurant and demo the AI live — no fluff, just facts.</p>
+      <a href="mailto:hello@airysolutions.ai?subject=Book%20My%20Free%20Call" class="btn btn-white" style="font-size:16px; padding:16px 36px;">
+        Book My Free Call →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── AUDIO MODAL ────────────────────────────────────────────────────── -->
+<div class="modal-overlay" id="audioModal">
+  <div class="modal-card">
+    <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    <div class="modal-wave">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#7AAFD4" stroke-width="2.5" stroke-linecap="round">
+        <path d="M2,18 Q5,8 8,18 Q11,28 14,18 Q17,8 20,18 Q23,28 26,18 Q29,8 32,18 Q35,28 38,18"/>
+      </svg>
+    </div>
+    <h3 class="modal-title">Hear the AI in Action</h3>
+    <p class="modal-body">This is a real recording of our AI handling a reservation call. The caller had no idea they were speaking with AI — and booked a table for Saturday night in under 60 seconds.</p>
+    <a href="#cta" class="btn btn-primary" style="width:100%;justify-content:center;" id="modalCta">
+      Book a Call to Hear Live Demo →
+    </a>
+    <p class="modal-note">We'll demo the AI live using your restaurant's actual scenarios on the call.</p>
+  </div>
+</div>
+
+<!-- ─── FOOTER ─────────────────────────────────────────────────────────── -->
+<footer id="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+          <img src="logo.png" alt="Airy Solutions" style="height:36px;width:auto;filter:brightness(0) invert(1);display:block;" onerror="this.style.display='none'" />
+          <span class="logo-name">Airy Solutions</span>
+        </div>
+        <div class="tagline">AI Phone Systems for Restaurants</div>
+      </div>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+      </div>
+      <div class="footer-copy">© 2026 Airy Solutions. All rights reserved.</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ─── SCRIPTS ────────────────────────────────────────────────────────── -->
+<script>
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* ── Navbar scroll ── */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  /* ── Hamburger ── */
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobile-menu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+  mobileMenu.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+    });
+  });
+
+  /* ── Hero headline word-by-word ── */
+  const headline = "Your Restaurant Is Losing $360 Every Day.";
+  const heroEl = document.getElementById('hero-headline');
+  const words = headline.split(' ');
+  heroEl.innerHTML = words.map((w, i) => {
+    const isAccent = w.includes('$360') || w.includes('Losing');
+    return `<span class="word${isAccent ? ' accent' : ''}">${w}&nbsp;</span>`;
+  }).join('');
+
+  gsap.to('.word', {
+    opacity: 1,
+    y: 0,
+    duration: 0.55,
+    stagger: 0.1,
+    ease: 'power2.out',
+    delay: 0.4
+  });
+
+  /* ── Hero sub + buttons ── */
+  gsap.to('.hero-sub', { opacity: 1, duration: 0.7, delay: 1.1, ease: 'power2.out' });
+  gsap.to('.hero-btns', { opacity: 1, duration: 0.7, delay: 1.3, ease: 'power2.out' });
+
+  /* ── Hero stat cards stagger ── */
+  gsap.to('.stat-card', {
+    opacity: 1,
+    y: 0,
+    duration: 0.6,
+    stagger: 0.15,
+    ease: 'power2.out',
+    delay: 1.2
+  });
+
+  /* ── Pain cards scroll-in from left ── */
+  ['pain-1','pain-2','pain-3'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    const obs = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) {
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+          el.style.opacity = '1';
+          el.style.transform = 'translateX(0)';
+        }, i * 150);
+        obs.disconnect();
+      }
+    }, { threshold: 0.2 });
+    obs.observe(el);
+  });
+
+  /* ── Feature checkmarks sequential ── */
+  const featureItems = document.querySelectorAll('.feature-item');
+  const featureObs = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) {
+      featureItems.forEach((item, i) => {
+        setTimeout(() => {
+          item.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+          item.style.opacity = '1';
+          item.style.transform = 'translateY(0)';
+        }, i * 120);
+      });
+      featureObs.disconnect();
+    }
+  }, { threshold: 0.2 });
+  featureObs.observe(document.getElementById('feature-list'));
+
+  /* ── How It Works — step reveal + line draw ── */
+  const steps = document.querySelectorAll('.step.reveal');
+  const stepsObs = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) {
+      steps.forEach((step, i) => {
+        setTimeout(() => {
+          step.classList.add('revealed');
+        }, i * 250);
+      });
+      // Animate line
+      const line = document.getElementById('hiw-line');
+      if (line) {
+        setTimeout(() => { line.style.width = '100%'; }, 200);
+      }
+      stepsObs.disconnect();
+    }
+  }, { threshold: 0.3 });
+  if (document.getElementById('steps-container')) {
+    stepsObs.observe(document.getElementById('steps-container'));
+  }
+
+  /* ── ROI Calculator ── */
+  const sliderCalls   = document.getElementById('slider-calls');
+  const sliderMiss    = document.getElementById('slider-miss');
+  const sliderBooking = document.getElementById('slider-booking');
+  const sliderDays    = document.getElementById('slider-days');
+
+  function updateROI(animate) {
+    const calls   = +sliderCalls.value;
+    const missRate = +sliderMiss.value / 100;
+    const booking = +sliderBooking.value;
+    const days    = +sliderDays.value;
+
+    document.getElementById('val-calls').textContent   = calls;
+    document.getElementById('val-miss').textContent    = sliderMiss.value + '%';
+    document.getElementById('val-booking').textContent = '$' + sliderBooking.value;
+    document.getElementById('val-days').textContent    = days;
+
+    const missedCallsPerDay = calls * missRate;
+    const bookingsLost      = missedCallsPerDay * 0.5;   // 50% conversion rate
+    const daily             = Math.round(bookingsLost * booking);
+    const annual            = Math.round(bookingsLost * booking * days);
+    const net               = annual - 4900;
+
+    const fmtD = (n) => n < 0 ? '-$' + Math.abs(n).toLocaleString() : '$' + n.toLocaleString();
+
+    if (animate) {
+      animCount('roi-daily',  daily,  (v) => '$' + v.toLocaleString() + '/day', 1200);
+      animCount('roi-annual', annual, (v) => '$' + v.toLocaleString(), 1200);
+      animCount('roi-net',    net,    fmtD, 1200);
+    } else {
+      document.getElementById('roi-daily').textContent  = '$' + daily.toLocaleString() + '/day';
+      document.getElementById('roi-annual').textContent = '$' + annual.toLocaleString();
+      document.getElementById('roi-net').textContent    = fmtD(net);
+    }
+  }
+
+  function animCount(id, target, fmt, dur) {
+    const el = document.getElementById(id);
+    const start = Date.now();
+    const from = 0;
+    const step = () => {
+      const elapsed = Date.now() - start;
+      const progress = Math.min(elapsed / dur, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const val = Math.round(from + (target - from) * eased);
+      el.textContent = fmt(val);
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  [sliderCalls, sliderMiss, sliderBooking, sliderDays].forEach(s => {
+    s.addEventListener('input', () => updateROI(false));
+  });
+
+  // Trigger count-up on scroll into view
+  let roiAnimated = false;
+  const roiObs = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting && !roiAnimated) {
+      roiAnimated = true;
+      updateROI(true);
+      roiObs.disconnect();
+    }
+  }, { threshold: 0.3 });
+  roiObs.observe(document.getElementById('roi'));
+  updateROI(false);
+
+  /* ── Testimonials staggered fade in ── */
+  ['test-1','test-2','test-3'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    const obs = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) {
+        setTimeout(() => {
+          el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+          el.style.opacity = '1';
+          el.style.transform = 'translateY(0)';
+        }, i * 180);
+        obs.disconnect();
+      }
+    }, { threshold: 0.15 });
+    obs.observe(el);
+  });
+
+  /* ── Pricing cards reveal ── */
+  document.querySelectorAll('.pricing-card.reveal').forEach((el, i) => {
+    const obs = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) {
+        setTimeout(() => el.classList.add('revealed'), i * 150);
+        obs.disconnect();
+      }
+    }, { threshold: 0.2 });
+    obs.observe(el);
+  });
+
+  /* ── FAQ accordion ── */
+  document.querySelectorAll('.faq-q').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.parentElement;
+      const answer = item.querySelector('.faq-a');
+      const isOpen = item.classList.contains('open');
+
+      // Close all
+      document.querySelectorAll('.faq-item').forEach(fi => {
+        fi.classList.remove('open');
+        fi.querySelector('.faq-a').style.maxHeight = '0';
+      });
+
+      // Open clicked (if was closed)
+      if (!isOpen) {
+        item.classList.add('open');
+        answer.style.maxHeight = answer.scrollHeight + 'px';
+      }
+    });
+  });
+
+  /* ── General reveal on scroll ── */
+  document.querySelectorAll('.reveal').forEach(el => {
+    const obs = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) {
+        el.classList.add('revealed');
+        obs.disconnect();
+      }
+    }, { threshold: 0.15 });
+    obs.observe(el);
+  });
+
+  /* ── Smooth slider track fill ── */
+  function updateSliderFill(slider) {
+    const min = +slider.min, max = +slider.max, val = +slider.value;
+    const pct = ((val - min) / (max - min)) * 100;
+    slider.style.background = `linear-gradient(to right, #7AAFD4 ${pct}%, rgba(255,255,255,0.15) ${pct}%)`;
+  }
+  [sliderCalls, sliderMiss, sliderBooking, sliderDays].forEach(s => {
+    updateSliderFill(s);
+    s.addEventListener('input', () => updateSliderFill(s));
+  });
+
+  /* ── CTA section animate on scroll ── */
+  gsap.from('#cta .cta-title, #cta .cta-sub, #cta .btn', {
+    scrollTrigger: { trigger: '#cta', start: 'top 75%' },
+    opacity: 0,
+    y: 30,
+    duration: 0.8,
+    stagger: 0.2,
+    ease: 'power2.out'
+  });
+
+  /* ── "Hear the AI" Modal ── */
+  const hearAiBtn  = document.getElementById('hearAiBtn');
+  const audioModal = document.getElementById('audioModal');
+  const modalClose = document.getElementById('modalClose');
+  const modalCta   = document.getElementById('modalCta');
+
+  function openModal() {
+    audioModal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    audioModal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  hearAiBtn.addEventListener('click', openModal);
+  modalClose.addEventListener('click', closeModal);
+  audioModal.addEventListener('click', e => { if (e.target === audioModal) closeModal(); });
+  if (modalCta) modalCta.addEventListener('click', closeModal);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  /* ── Button hover: subtle scale (reinforced for all buttons) ── */
+  document.querySelectorAll('.btn').forEach(btn => {
+    btn.addEventListener('mouseenter', () => { btn.style.transition = 'transform 0.2s ease, box-shadow 0.2s ease'; });
+  });
+
+  /* ── Smooth scroll for all hash links ── */
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      const href = link.getAttribute('href');
+      if (href === '#') return;
+      const target = document.querySelector(href);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  /* ── Hero wave canvas animation ── */
+  (function () {
+    const canvas = document.getElementById('wave-canvas');
+    const ctx    = canvas.getContext('2d');
+
+    // Wave definitions — each has its own speed, amplitude, frequency, vertical pos
+    const waves = [
+      // White fill — the solid base
+      { speed: 0.0008, amp: 22, freq: 0.0055, yBase: 0.55, fill: true,  color: '#FFFFFF',  alpha: 1,    lw: 0   },
+      // Bright accent line — mid layer
+      { speed: 0.0014, amp: 16, freq: 0.007,  yBase: 0.42, fill: false, color: '#A8CCE8',  alpha: 0.75, lw: 2.5 },
+      // Faint accent line — top, fastest, thinnest
+      { speed: 0.0020, amp: 11, freq: 0.009,  yBase: 0.30, fill: false, color: '#A8CCE8',  alpha: 0.38, lw: 1.5 },
+    ];
+
+    let t = 0;
+    let W, H;
+
+    function resize() {
+      // Scale for retina
+      const dpr = window.devicePixelRatio || 1;
+      W = canvas.offsetWidth;
+      H = canvas.offsetHeight;
+      canvas.width  = W * dpr;
+      canvas.height = H * dpr;
+      ctx.scale(dpr, dpr);
+    }
+
+    function drawWave(wave, timestamp) {
+      const { speed, amp, freq, yBase, fill, color, alpha, lw } = wave;
+      const phase = timestamp * speed;
+      const baseY = H * yBase;
+
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+
+      for (let x = 0; x <= W; x += 2) {
+        // Two sine harmonics at slightly different frequencies — creates organic, non-repeating feel
+        const y = baseY
+          - Math.sin(x * freq + phase)             * amp
+          - Math.sin(x * freq * 1.6 + phase * 0.7) * (amp * 0.35);
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+
+      if (fill) {
+        ctx.lineTo(W, H);
+        ctx.lineTo(0, H);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.globalAlpha = alpha;
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = color;
+        ctx.lineWidth   = lw;
+        ctx.globalAlpha = alpha;
+        ctx.lineJoin    = 'round';
+        ctx.lineCap     = 'round';
+        ctx.stroke();
+      }
+
+      ctx.globalAlpha = 1;
+    }
+
+    function frame(ts) {
+      ctx.clearRect(0, 0, W, H);
+      // Draw back-to-front (fill first, then strokes on top)
+      waves.forEach(w => drawWave(w, ts));
+      requestAnimationFrame(frame);
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+    requestAnimationFrame(frame);
+  })();
+</script>
+</body>
+</html>
